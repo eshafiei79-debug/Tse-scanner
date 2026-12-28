@@ -30,9 +30,10 @@ app.get("/api/market", async (req, res) => {
           return res.json(data);
         }
         error = "Invalid API response";
-      }
-    } catch (e) {
-      error = e.message;
+      } catch (e) {
+  console.error("FETCH ERROR:", e);
+  console.error("CAUSE:", e.cause);
+  error = e.message;
     }
 
     await new Promise(r => setTimeout(r, i * 1000));
