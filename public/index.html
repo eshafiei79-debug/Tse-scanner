@@ -8,113 +8,286 @@
 <title>شکارچی صف خرید</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--card:#141f30;--muted:#91a1b7;--line:#26364b;--green:#21c58e;--red:#ff667a;--gold:#ffc65c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#edf3fb;font-family:Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#edf3fb;font-family:Tahoma,Arial,sans-serif}
 header{padding:22px 18px 16px;background:linear-gradient(135deg,#172b43,#101827);border-bottom:1px solid var(--line)}
-h1{font-size:21px;margin:0 0 7px}.sub{color:var(--muted);font-size:12px;line-height:1.8}
-.wrap{padding:14px;max-width:760px;margin:auto}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+h1{font-size:21px;margin:0 0 7px}
+.sub{color:var(--muted);font-size:12px;line-height:1.8}
+.wrap{padding:14px;max-width:760px;margin:auto}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 button,select{background:#1b2b40;color:#edf3fb;border:1px solid #30445e;border-radius:10px;padding:11px 13px;font:inherit;font-size:13px}
-button.primary{background:#087e64;border-color:#0b9a79}button:disabled{opacity:.5}
+button.primary{background:#087e64;border-color:#0b9a79}
+button:disabled{opacity:.5}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .stat,.panel,.item{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px}
-.stat b{display:block;font-size:19px;margin-bottom:5px}.stat span{font-size:11px;color:var(--muted)}
-.panel{margin:12px 0}.panel h2{font-size:14px;margin:0 0 10px}
-.status{font-size:12px;color:var(--muted);line-height:1.9}.status.good{color:var(--green)}.status.bad{color:var(--red)}
-.item{margin:9px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.symbol{font-size:17px;font-weight:bold}.score{font-weight:bold;color:var(--gold);font-size:18px}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}.tag{font-size:10px;background:#20354b;color:#b9d8f3;padding:5px 7px;border-radius:20px}
+.stat b{display:block;font-size:19px;margin-bottom:5px}
+.stat span{font-size:11px;color:var(--muted)}
+.panel{margin:12px 0}
+.panel h2{font-size:14px;margin:0 0 10px}
+.status{font-size:12px;color:var(--muted);line-height:1.9}
+.status.good{color:var(--green)}
+.status.bad{color:var(--red)}
+.item{margin:9px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.symbol{font-size:17px;font-weight:bold}
+.score{font-weight:bold;color:var(--gold);font-size:18px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+.tag{font-size:10px;background:#20354b;color:#b9d8f3;padding:5px 7px;border-radius:20px}
 .metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;color:var(--muted);font-size:11px;line-height:1.8}
 .empty{text-align:center;padding:30px 12px;color:var(--muted);font-size:13px;line-height:2}
 footer{color:#71839b;font-size:10px;line-height:1.9;text-align:center;padding:18px}
-input{accent-color:var(--green)}.filters{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#c3d0df}
+input{accent-color:var(--green)}
+.filters{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#c3d0df}
 </style>
 </head>
 <body>
-<header><h1>🎯 شکارچی صف خرید</h1><div class="sub">اسکنر هوشمند تابلوخوانی بورس تهران · نسخه اولیه</div></header>
+
+<header>
+<h1>🎯 شکارچی صف خرید</h1>
+<div class="sub">اسکنر هوشمند تابلوخوانی بورس تهران · نسخه اولیه</div>
+</header>
+
 <main class="wrap">
+
 <div class="stats">
- <div class="stat"><b id="marketCount">—</b><span>نمادهای بررسی‌شده</span></div>
- <div class="stat"><b id="signalCount">—</b><span>فرصت‌های شناسایی‌شده</span></div>
- <div class="stat"><b id="updated">—</b><span>آخرین به‌روزرسانی</span></div>
+<div class="stat"><b id="marketCount">—</b><span>نمادهای بررسی‌شده</span></div>
+<div class="stat"><b id="signalCount">—</b><span>فرصت‌های شناسایی‌شده</span></div>
+<div class="stat"><b id="updated">—</b><span>آخرین به‌روزرسانی</span></div>
 </div>
+
 <div class="panel">
- <h2>وضعیت اتصال داده</h2>
- <div id="connection" class="status">در حال اتصال به سرویس داده بازار…</div>
- <div class="bar"><button class="primary" id="scanBtn">اسکن مجدد بازار</button><button id="installBtn" hidden>نصب روی گوشی</button></div>
+<h2>وضعیت اتصال داده</h2>
+<div id="connection" class="status">در حال اتصال به سرویس داده بازار…</div>
+<div class="bar">
+<button class="primary" id="scanBtn">اسکن مجدد بازار</button>
+<button id="installBtn" hidden>نصب روی گوشی</button>
 </div>
+</div>
+
 <div class="panel">
- <h2>فیلترها</h2>
- <div class="filters">
- <label><input type="checkbox" id="reversal" checked> برگشت از منفی به مثبت</label>
- <label><input type="checkbox" id="queue" checked> صف با جذب عرضه</label>
- <label><input type="checkbox" id="money" checked> ورود پول حقیقی</label>
- </div>
+<h2>فیلترها</h2>
+<div class="filters">
+<label><input type="checkbox" id="reversal" checked> برگشت از منفی به مثبت</label>
+<label><input type="checkbox" id="queue" checked> صف با جذب عرضه</label>
+<label><input type="checkbox" id="money" checked> ورود پول حقیقی</label>
 </div>
-<section id="results"><div class="empty">برای دریافت فهرست نمادها، اسکن بازار را اجرا کنید.</div></section>
-<footer>این ابزار غربالگر احتمالاتی است، نه سیگنال قطعی خرید. اطلاعات سفارش‌ها ممکن است تغییر کند و تشکیل یا حفظ صف تضمین‌شده نیست.</footer>
+</div>
+
+<section id="results">
+<div class="empty">برای دریافت فهرست نمادها، اسکن بازار را اجرا کنید.</div>
+</section>
+
+<footer>
+این ابزار غربالگر احتمالاتی است، نه سیگنال قطعی خرید. اطلاعات سفارش‌ها ممکن است تغییر کند و تشکیل یا حفظ صف تضمین‌شده نیست.
+</footer>
+
 </main>
+
 <script>
 let deferredPrompt=null;
 const $=id=>document.getElementById(id);
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').hidden=false});
-$('installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;$('installBtn').hidden=true}};
-if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
-function num(v){if(v===null||v===undefined)return 0; if(typeof v==='number')return v;return Number(String(v).replace(/[,\u066c]/g,'').trim())||0}
-function pick(o,keys){for(const k of keys)if(o[k]!==undefined&&o[k]!==null)return o[k];return null}
+
+const API_URL='https://webgw.tse.ir/InstrumentProvider/api/v1/MarketWatch/MarketWatchCash/fa';
+
+window.addEventListener('beforeinstallprompt',e=>{
+e.preventDefault();
+deferredPrompt=e;
+$('installBtn').hidden=false;
+});
+
+$('installBtn').onclick=async()=>{
+if(deferredPrompt){
+await deferredPrompt.prompt();
+deferredPrompt=null;
+$('installBtn').hidden=true;
+}
+};
+
+if('serviceWorker' in navigator){
+window.addEventListener('load',()=>{
+navigator.serviceWorker.register('/sw.js').catch(()=>{});
+});
+}
+
+function num(v){
+if(v===null||v===undefined)return 0;
+if(typeof v==='number')return v;
+return Number(String(v).replace(/[,\u066c]/g,'').trim())||0;
+}
+
+function pick(o,keys){
+for(const k of keys){
+if(o[k]!==undefined&&o[k]!==null)return o[k];
+}
+return null;
+}
+
 function normalize(raw){
- const arr=Array.isArray(raw)?raw:(raw?.data||raw?.Data||raw?.instrument||raw?.Instrument||raw?.marketWatch||[]);
- return arr.map(x=>{
-  const last=num(pick(x,['lastPrice','LastPrice','PClosing','pClosing','LastTradedPrice']));
-  const close=num(pick(x,['closingPrice','ClosingPrice','PClose','pClose','YesterdayPrice']));
-  const first=num(pick(x,['firstPrice','FirstPrice','PDrCotVal','pDrCotVal']));
-  const low=num(pick(x,['lowPrice','LowPrice','PriceMin','priceMin']));
-  const high=num(pick(x,['highPrice','HighPrice','PriceMax','priceMax']));
-  const volume=num(pick(x,['volume','Volume','QTotTran5J','qTotTran5J']));
-  const value=num(pick(x,['value','Value','QTotCap','qTotCap']));
-  const name=pick(x,['lVal18AFC','LVal18AFC','symbol','Symbol','instrumentName','InstrumentName'])||'—';
-  const trades=num(pick(x,['numberOfTrades','NumberOfTrades','ZTotTran','zTotTran']));
-  const buyCount=num(pick(x,['realBuyCount','BuyCountI','buyCount']));
-  const sellCount=num(pick(x,['realSellCount','SellCountI','sellCount']));
-  const buyVol=num(pick(x,['realBuyVolume','Buy_I_Volume','buyVolume']));
-  const sellVol=num(pick(x,['realSellVolume','Sell_I_Volume','sellVolume']));
-  const pct=close?((last/close)-1)*100:0;
-  const power=(buyCount>0&&sellCount>0&&buyVol>0&&sellVol>0)?(buyVol/buyCount)/(sellVol/sellCount):0;
-  const money=buyVol-sellVol;
-  return {name,last,close,first,low,high,volume,value,trades,pct,power,money};
- }).filter(x=>x.last>0);
+
+const arr=Array.isArray(raw)
+?raw
+:(raw?.Items||raw?.items||raw?.data||raw?.Data||raw?.instrument||raw?.Instrument||raw?.marketWatch||[]);
+
+return arr.map(x=>{
+
+const last=num(pick(x,['lastPrice','LastPrice','PClosing','pClosing','LastTradedPrice']));
+const close=num(pick(x,['closingPrice','ClosingPrice','PClose','pClose','YesterdayPrice']));
+const first=num(pick(x,['firstPrice','FirstPrice','PDrCotVal','pDrCotVal']));
+const low=num(pick(x,['lowPrice','LowPrice','PriceMin','priceMin']));
+const high=num(pick(x,['highPrice','HighPrice','PriceMax','priceMax']));
+const volume=num(pick(x,['volume','Volume','QTotTran5J','qTotTran5J']));
+const value=num(pick(x,['value','Value','QTotCap','qTotCap']));
+
+const name=pick(x,['lVal18AFC','LVal18AFC','symbol','Symbol','instrumentName','InstrumentName'])||'—';
+
+const trades=num(pick(x,['numberOfTrades','NumberOfTrades','ZTotTran','zTotTran']));
+const buyCount=num(pick(x,['realBuyCount','BuyCountI','buyCount']));
+const sellCount=num(pick(x,['realSellCount','SellCountI','sellCount']));
+const buyVol=num(pick(x,['realBuyVolume','Buy_I_Volume','buyVolume']));
+const sellVol=num(pick(x,['realSellVolume','Sell_I_Volume','sellVolume']));
+
+const pct=close?((last/close)-1)*100:0;
+
+const power=(buyCount>0&&sellCount>0&&buyVol>0&&sellVol>0)
+?(buyVol/buyCount)/(sellVol/sellCount):0;
+
+const money=buyVol-sellVol;
+
+return {name,last,close,first,low,high,volume,value,trades,pct,power,money};
+
+}).filter(x=>x.last>0);
+
 }
+
 function score(x){
- let s=0,t=[];
- if(x.pct>0&&x.pct<5){s+=12;t.push('مثبت')}; if(x.pct>=3){s+=12;t.push('نزدیک سقف')}
- if(x.first>0&&x.close>0&&x.first<x.close&&x.last>x.close){s+=20;t.push('برگشت از منفی')}
- if(x.power>1.5){s+=15;t.push('قدرت خریدار')}; if(x.money>0){s+=15;t.push('ورود پول حقیقی')}
- if(x.value>0){s+=8;t.push('دارای ارزش معامله')}; if(x.volume>0){s+=5;t.push('دارای حجم')}
- if(x.high>0&&x.last>=x.high*.995){s+=8;t.push('نزدیک سقف روز')}
- return {s:Math.min(100,s),t};
+
+let s=0,t=[];
+
+if(x.pct>0&&x.pct<5){s+=12;t.push('مثبت')}
+if(x.pct>=3){s+=12;t.push('نزدیک سقف')}
+if(x.first>0&&x.close>0&&x.first<x.close&&x.last>x.close){s+=20;t.push('برگشت از منفی')}
+if(x.power>1.5){s+=15;t.push('قدرت خریدار')}
+if(x.money>0){s+=15;t.push('ورود پول حقیقی')}
+if(x.value>0){s+=8;t.push('دارای ارزش معامله')}
+if(x.volume>0){s+=5;t.push('دارای حجم')}
+if(x.high>0&&x.last>=x.high*.995){s+=8;t.push('نزدیک سقف روز')}
+
+return {s:Math.min(100,s),t};
+
 }
-function fmt(n){if(!n)return'—';if(n>=1e12)return(n/1e12).toFixed(2)+' همت';if(n>=1e9)return(n/1e9).toFixed(1)+' میلیارد';if(n>=1e6)return(n/1e6).toFixed(1)+' میلیون';return n.toLocaleString('fa-IR')}
+
+function fmt(n){
+if(!n)return'—';
+if(n>=1e12)return(n/1e12).toFixed(2)+' همت';
+if(n>=1e9)return(n/1e9).toFixed(1)+' میلیارد';
+if(n>=1e6)return(n/1e6).toFixed(1)+' میلیون';
+return n.toLocaleString('fa-IR');
+}
+
 function render(data){
- const rev=$('reversal').checked,q=$('queue').checked,m=$('money').checked;
- const out=data.map(x=>({...x,...score(x)})).filter(x=>x.s>=20)
- .filter(x=>!rev||!(x.first<x.close&&x.last>x.close)||x.pct>0)
- .filter(x=>!m||x.money>=0)
- .sort((a,b)=>b.s-a.s).slice(0,40);
- $('marketCount').textContent=data.length.toLocaleString('fa-IR');
- $('signalCount').textContent=out.length.toLocaleString('fa-IR');
- $('updated').textContent=new Date().toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
- $('results').innerHTML=out.length?out.map(x=>`<article class="item"><div class="row"><span class="symbol">${x.name}</span><span class="score">${x.s}/۱۰۰</span></div><div class="row" style="margin-top:7px"><span>${x.last.toLocaleString('fa-IR')} ریال</span><span style="color:${x.pct>=0?'var(--green)':'var(--red)'}">${x.pct.toFixed(2)}٪</span></div><div class="tags">${x.t.map(t=>`<span class="tag">${t}</span>`).join('')}</div><div class="metrics"><span>ارزش معامله: ${fmt(x.value)}</span><span>حجم: ${fmt(x.volume)}</span><span>قدرت خریدار: ${x.power?x.power.toFixed(2):'—'}</span><span>خالص حجم حقیقی: ${fmt(x.money)}</span></div></article>`).join(''):'<div class="empty">در این اسکن نماد واجد شرایطی پیدا نشد؛ فیلترها را تغییر دهید یا دوباره اسکن کنید.</div>';
+
+const rev=$('reversal').checked;
+const q=$('queue').checked;
+const m=$('money').checked;
+
+const out=data.map(x=>({...x,...score(x)}))
+.filter(x=>x.s>=20)
+.filter(x=>!rev||!(x.first<x.close&&x.last>x.close)||x.pct>0)
+.filter(x=>!m||x.money>=0)
+.sort((a,b)=>b.s-a.s)
+.slice(0,40);
+
+$('marketCount').textContent=data.length.toLocaleString('fa-IR');
+$('signalCount').textContent=out.length.toLocaleString('fa-IR');
+
+$('updated').textContent=new Date().toLocaleTimeString('fa-IR',{
+hour:'2-digit',
+minute:'2-digit'
+});
+
+$('results').innerHTML=out.length
+?out.map(x=>`
+<article class="item">
+<div class="row">
+<span class="symbol">${x.name}</span>
+<span class="score">${x.s}/۱۰۰</span>
+</div>
+
+<div class="row" style="margin-top:7px">
+<span>${x.last.toLocaleString('fa-IR')} ریال</span>
+<span style="color:${x.pct>=0?'var(--green)':'var(--red)'}">${x.pct.toFixed(2)}٪</span>
+</div>
+
+<div class="tags">
+${x.t.map(t=>`<span class="tag">${t}</span>`).join('')}
+</div>
+
+<div class="metrics">
+<span>ارزش معامله: ${fmt(x.value)}</span>
+<span>حجم: ${fmt(x.volume)}</span>
+<span>قدرت خریدار: ${x.power?x.power.toFixed(2):'—'}</span>
+<span>خالص حجم حقیقی: ${fmt(x.money)}</span>
+</div>
+</article>
+`).join('')
+:'<div class="empty">در این اسکن نماد واجد شرایطی پیدا نشد؛ فیلترها را تغییر دهید یا دوباره اسکن کنید.</div>';
+
 }
+
 async function scan(){
- $('scanBtn').disabled=true;$('connection').className='status';$('connection').textContent='در حال دریافت داده‌های بازار…';
- try{
-  const r=await fetch('/api/market',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);
-  const j=await r.json();const data=normalize(j);
-  if(!data.length)throw Error('ساختار پاسخ سرویس با نسخه فعلی سازگار نیست یا بازار داده‌ای برنگردانده است.');
-  $('connection').className='status good';$('connection').textContent='اتصال برقرار است؛ داده بازار دریافت شد. زمان دریافت: '+new Date().toLocaleTimeString('fa-IR');
-  render(data);
- }catch(e){$('connection').className='status bad';$('connection').textContent='دریافت داده زنده ناموفق بود: '+e.message+' — سرویس باید روی هاست اجرا شود و دسترسی آن به TSETMC برقرار باشد.';$('results').innerHTML='<div class="empty">هنوز داده زنده‌ای برای رتبه‌بندی در دسترس نیست.</div>';$('marketCount').textContent='—';$('signalCount').textContent='—'}
- finally{$('scanBtn').disabled=false}
+
+$('scanBtn').disabled=true;
+$('connection').className='status';
+$('connection').textContent='در حال دریافت داده‌های بازار…';
+
+try{
+
+const r=await fetch(API_URL,{cache:'no-store'});
+
+if(!r.ok)throw Error('HTTP '+r.status);
+
+const j=await r.json();
+const data=normalize(j);
+
+if(!data.length){
+throw Error('ساختار پاسخ سرویس با نسخه فعلی سازگار نیست یا بازار داده‌ای برنگردانده است.');
 }
-$('scanBtn').onclick=scan;['reversal','queue','money'].forEach(id=>$(id).onchange=()=>{});
-scan();setInterval(scan,60000);
+
+$('connection').className='status good';
+$('connection').textContent='اتصال برقرار است؛ داده بازار دریافت شد. زمان دریافت: '+new Date().toLocaleTimeString('fa-IR');
+
+render(data);
+
+}catch(e){
+
+$('connection').className='status bad';
+
+$('connection').textContent='دریافت داده ناموفق بود: '+e.message+' — ممکن است مرورگر دسترسی CORS را محدود کرده باشد.';
+
+$('results').innerHTML='<div class="empty">هنوز داده زنده‌ای برای رتبه‌بندی در دسترس نیست.</div>';
+
+$('marketCount').textContent='—';
+$('signalCount').textContent='—';
+
+console.error('Market scan error:',e);
+
+}finally{
+
+$('scanBtn').disabled=false;
+
+}
+
+}
+
+$('scanBtn').onclick=scan;
+
+['reversal','queue','money'].forEach(id=>{
+$(id).onchange=()=>{};
+});
+
+scan();
+setInterval(scan,60000);
+
 </script>
-</body></html>
+</body>
+</html>
