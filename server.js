@@ -4,36 +4,84 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 10000;
 
+app.use(express.json({ limit: "10mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
-app.get("/api/market", async (req, res) => {
-  const url = "https://webgw.tse.ir/InstrumentProvider/api/v1/MarketWatch/MarketWatchCash/fa";
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok" });
+});
 
+app.post("/api/save", async (req, res) => {
   try {
-    const response = await fetch(url, {
-      headers: {
-        "User-Agent": "Mozilla/5.0",
-        "Accept": "application/json",
-        "Referer": "https://www.tsetmc.com/"
-      },
-      signal: AbortSignal.timeout(15000)
-    });
+    const token = process.env.GITHUB_TOKEN;
+    const repo = process.env.GITHUB_REPO;
 
-    const body = await response.text();
-
-    if (!response.ok) {
-      throw new Error("TSETMC HTTP " + response.status);
+    if (!token || !repo) {
+      return res.status(500).json({
+        error: "GitHub configuration missing"
+      });
     }
 
-    res.type("application/json").send(body);
+    const data = req.body;
 
-  } catch (e) {
-    console.error("FETCH ERROR:", e);
-    console.error("CAUSE:", e.cause);
+    if (!data || !Array.isArray(data.items) || data.items.length === 0) {
+      return res.status(400).json({
+        error: "No market data received"
+      });
+    }
 
-    res.status(502).json({
-      error: e.message,
-      cause: e.cause?.message || null
+    const now = new Date();
+    const stamp = now.toISOString().replace(/[:.]/g, "-");
+    const filePath = `market-data/${stamp}.json`;
+
+    const content = Buffer.from(
+      JSON.stringify({
+        collectedAt: now.toISOString(),
+        count: data.items.length,
+        items: data.items
+      }, null, 2)
+    ).toString("base64");
+
+    const response = await fetch(
+      `https://api.github.com/repos/${repo}/contents/${filePath}`,
+      {
+        method: "PUT",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          "Content-Type": "application/json",
+          "User-Agent": "TSE-Queue-Scanner"
+        },
+        body: JSON.stringify({
+          message: `Market data ${now.toISOString()}`,
+          content
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      console.error("GitHub error:", result);
+
+      return res.status(502).json({
+        error: "GitHub save failed",
+        detail: result.message
+      });
+    }
+
+    res.json({
+      success: true,
+      file: filePath,
+      count: data.items.length
+    });
+
+  } catch (error) {
+    console.error("Save error:", error);
+
+    res.status(500).json({
+      error: error.message
     });
   }
 });
@@ -43,5 +91,5 @@ app.get("*", (req, res) => {
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log("Server running on port " + PORT);
+  console.log("Scanner running on port " + PORT);
 });
