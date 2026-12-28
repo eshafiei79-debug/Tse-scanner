@@ -6,8 +6,12 @@
 <meta name="theme-color" content="#101827">
 <link rel="manifest" href="/manifest.json">
 <title>شکارچی صف خرید</title>
+
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--card:#141f30;--muted:#91a1b7;--line:#26364b;--green:#21c58e;--red:#ff667a;--gold:#ffc65c}
+:root{
+--bg:#0b1220;--card:#141f30;--muted:#91a1b7;
+--line:#26364b;--green:#21c58e;--red:#ff667a;--gold:#ffc65c
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:#edf3fb;font-family:Tahoma,Arial,sans-serif}
 header{padding:22px 18px 16px;background:linear-gradient(135deg,#172b43,#101827);border-bottom:1px solid var(--line)}
@@ -15,8 +19,9 @@ h1{font-size:21px;margin:0 0 7px}
 .sub{color:var(--muted);font-size:12px;line-height:1.8}
 .wrap{padding:14px;max-width:760px;margin:auto}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-button,select{background:#1b2b40;color:#edf3fb;border:1px solid #30445e;border-radius:10px;padding:11px 13px;font:inherit;font-size:13px}
+button{background:#1b2b40;color:#edf3fb;border:1px solid #30445e;border-radius:10px;padding:12px;font:inherit;font-size:13px;cursor:pointer}
 button.primary{background:#087e64;border-color:#0b9a79}
+button.save{background:#72531a;border-color:#a47b28}
 button:disabled{opacity:.5}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .stat,.panel,.item{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px}
@@ -24,7 +29,7 @@ button:disabled{opacity:.5}
 .stat span{font-size:11px;color:var(--muted)}
 .panel{margin:12px 0}
 .panel h2{font-size:14px;margin:0 0 10px}
-.status{font-size:12px;color:var(--muted);line-height:1.9}
+.status{font-size:12px;color:var(--muted);line-height:1.9;overflow-wrap:anywhere}
 .status.good{color:var(--green)}
 .status.bad{color:var(--red)}
 .item{margin:9px 0}
@@ -40,11 +45,12 @@ input{accent-color:var(--green)}
 .filters{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#c3d0df}
 </style>
 </head>
+
 <body>
 
 <header>
 <h1>🎯 شکارچی صف خرید</h1>
-<div class="sub">اسکنر هوشمند تابلوخوانی بورس تهران · نسخه اولیه</div>
+<div class="sub">اسکنر هوشمند تابلوخوانی بورس تهران</div>
 </header>
 
 <main class="wrap">
@@ -56,38 +62,45 @@ input{accent-color:var(--green)}
 </div>
 
 <div class="panel">
-<h2>وضعیت اتصال داده</h2>
-<div id="connection" class="status">در حال اتصال به سرویس داده بازار…</div>
+<h2>وضعیت اتصال</h2>
+<div id="connection" class="status">آماده دریافت اطلاعات بازار</div>
+
 <div class="bar">
 <button class="primary" id="scanBtn">اسکن مجدد بازار</button>
+<button class="save" id="saveBtn">جمع‌آوری اطلاعات و ذخیره در GitHub</button>
 <button id="installBtn" hidden>نصب روی گوشی</button>
 </div>
+
+<div id="saveStatus" class="status"></div>
 </div>
 
 <div class="panel">
 <h2>فیلترها</h2>
 <div class="filters">
-<label><input type="checkbox" id="reversal" checked> برگشت از منفی به مثبت</label>
-<label><input type="checkbox" id="queue" checked> صف با جذب عرضه</label>
-<label><input type="checkbox" id="money" checked> ورود پول حقیقی</label>
+<label><input type="checkbox" id="reversal"> برگشت از منفی به مثبت</label>
+<label><input type="checkbox" id="queue"> نزدیک سقف روز</label>
+<label><input type="checkbox" id="money"> ورود پول حقیقی</label>
 </div>
 </div>
 
 <section id="results">
-<div class="empty">برای دریافت فهرست نمادها، اسکن بازار را اجرا کنید.</div>
+<div class="empty">برای دریافت اطلاعات، اسکن بازار را اجرا کنید.</div>
 </section>
 
 <footer>
-این ابزار غربالگر احتمالاتی است، نه سیگنال قطعی خرید. اطلاعات سفارش‌ها ممکن است تغییر کند و تشکیل یا حفظ صف تضمین‌شده نیست.
+این ابزار غربالگر احتمالاتی است، نه سیگنال قطعی خرید.
 </footer>
 
 </main>
 
 <script>
-let deferredPrompt=null;
 const $=id=>document.getElementById(id);
 
 const API_URL='https://webgw.tse.ir/InstrumentProvider/api/v1/MarketWatch/MarketWatchCash/fa';
+
+let marketData=[];
+
+let deferredPrompt=null;
 
 window.addEventListener('beforeinstallprompt',e=>{
 e.preventDefault();
@@ -99,7 +112,6 @@ $('installBtn').onclick=async()=>{
 if(deferredPrompt){
 await deferredPrompt.prompt();
 deferredPrompt=null;
-$('installBtn').hidden=true;
 }
 };
 
@@ -140,7 +152,6 @@ const value=num(pick(x,['value','Value','QTotCap','qTotCap']));
 
 const name=pick(x,['lVal18AFC','LVal18AFC','symbol','Symbol','instrumentName','InstrumentName'])||'—';
 
-const trades=num(pick(x,['numberOfTrades','NumberOfTrades','ZTotTran','zTotTran']));
 const buyCount=num(pick(x,['realBuyCount','BuyCountI','buyCount']));
 const sellCount=num(pick(x,['realSellCount','SellCountI','sellCount']));
 const buyVol=num(pick(x,['realBuyVolume','Buy_I_Volume','buyVolume']));
@@ -153,7 +164,11 @@ const power=(buyCount>0&&sellCount>0&&buyVol>0&&sellVol>0)
 
 const money=buyVol-sellVol;
 
-return {name,last,close,first,low,high,volume,value,trades,pct,power,money};
+return{
+name,last,close,first,low,high,
+volume,value,pct,power,money,
+buyCount,sellCount,buyVol,sellVol
+};
 
 }).filter(x=>x.last>0);
 
@@ -165,14 +180,18 @@ let s=0,t=[];
 
 if(x.pct>0&&x.pct<5){s+=12;t.push('مثبت')}
 if(x.pct>=3){s+=12;t.push('نزدیک سقف')}
-if(x.first>0&&x.close>0&&x.first<x.close&&x.last>x.close){s+=20;t.push('برگشت از منفی')}
+if(x.first>0&&x.close>0&&x.first<x.close&&x.last>x.close){
+s+=20;t.push('برگشت از منفی')
+}
 if(x.power>1.5){s+=15;t.push('قدرت خریدار')}
 if(x.money>0){s+=15;t.push('ورود پول حقیقی')}
 if(x.value>0){s+=8;t.push('دارای ارزش معامله')}
 if(x.volume>0){s+=5;t.push('دارای حجم')}
-if(x.high>0&&x.last>=x.high*.995){s+=8;t.push('نزدیک سقف روز')}
+if(x.high>0&&x.last>=x.high*.995){
+s+=8;t.push('نزدیک سقف روز')
+}
 
-return {s:Math.min(100,s),t};
+return{s:Math.min(100,s),t};
 
 }
 
@@ -192,8 +211,9 @@ const m=$('money').checked;
 
 const out=data.map(x=>({...x,...score(x)}))
 .filter(x=>x.s>=20)
-.filter(x=>!rev||!(x.first<x.close&&x.last>x.close)||x.pct>0)
-.filter(x=>!m||x.money>=0)
+.filter(x=>!rev||x.pct>0)
+.filter(x=>!q||x.high>0&&x.last>=x.high*.995)
+.filter(x=>!m||x.money>0)
 .sort((a,b)=>b.s-a.s)
 .slice(0,40);
 
@@ -201,8 +221,7 @@ $('marketCount').textContent=data.length.toLocaleString('fa-IR');
 $('signalCount').textContent=out.length.toLocaleString('fa-IR');
 
 $('updated').textContent=new Date().toLocaleTimeString('fa-IR',{
-hour:'2-digit',
-minute:'2-digit'
+hour:'2-digit',minute:'2-digit'
 });
 
 $('results').innerHTML=out.length
@@ -212,16 +231,13 @@ $('results').innerHTML=out.length
 <span class="symbol">${x.name}</span>
 <span class="score">${x.s}/۱۰۰</span>
 </div>
-
 <div class="row" style="margin-top:7px">
 <span>${x.last.toLocaleString('fa-IR')} ریال</span>
 <span style="color:${x.pct>=0?'var(--green)':'var(--red)'}">${x.pct.toFixed(2)}٪</span>
 </div>
-
 <div class="tags">
 ${x.t.map(t=>`<span class="tag">${t}</span>`).join('')}
 </div>
-
 <div class="metrics">
 <span>ارزش معامله: ${fmt(x.value)}</span>
 <span>حجم: ${fmt(x.volume)}</span>
@@ -230,63 +246,123 @@ ${x.t.map(t=>`<span class="tag">${t}</span>`).join('')}
 </div>
 </article>
 `).join('')
-:'<div class="empty">در این اسکن نماد واجد شرایطی پیدا نشد؛ فیلترها را تغییر دهید یا دوباره اسکن کنید.</div>';
+:'<div class="empty">نماد واجد شرایطی پیدا نشد.</div>';
 
 }
 
 async function scan(){
 
 $('scanBtn').disabled=true;
+$('saveBtn').disabled=true;
+
 $('connection').className='status';
-$('connection').textContent='در حال دریافت داده‌های بازار…';
+$('connection').textContent='در حال دریافت اطلاعات از TSETMC…';
 
 try{
 
-const r=await fetch(API_URL,{cache:'no-store'});
+const response=await fetch(API_URL,{cache:'no-store'});
 
-if(!r.ok)throw Error('HTTP '+r.status);
+if(!response.ok){
+throw new Error('HTTP '+response.status);
+}
 
-const j=await r.json();
-const data=normalize(j);
+const json=await response.json();
 
-if(!data.length){
-throw Error('ساختار پاسخ سرویس با نسخه فعلی سازگار نیست یا بازار داده‌ای برنگردانده است.');
+marketData=normalize(json);
+
+if(!marketData.length){
+throw new Error('ساختار اطلاعات دریافتی شناسایی نشد.');
 }
 
 $('connection').className='status good';
-$('connection').textContent='اتصال برقرار است؛ داده بازار دریافت شد. زمان دریافت: '+new Date().toLocaleTimeString('fa-IR');
+$('connection').textContent='دریافت اطلاعات موفق بود؛ '+marketData.length+' نماد دریافت شد.';
 
-render(data);
+render(marketData);
 
-}catch(e){
+}catch(error){
 
 $('connection').className='status bad';
 
-$('connection').textContent='دریافت داده ناموفق بود: '+e.message+' — ممکن است مرورگر دسترسی CORS را محدود کرده باشد.';
+$('connection').textContent=
+'خطا در دریافت اطلاعات: '+error.message+
+' — احتمالاً محدودیت CORS یا دسترسی شبکه وجود دارد.';
 
-$('results').innerHTML='<div class="empty">هنوز داده زنده‌ای برای رتبه‌بندی در دسترس نیست.</div>';
+$('results').innerHTML=
+'<div class="empty">داده زنده دریافت نشد.</div>';
 
 $('marketCount').textContent='—';
 $('signalCount').textContent='—';
 
-console.error('Market scan error:',e);
+console.error(error);
 
 }finally{
 
 $('scanBtn').disabled=false;
+$('saveBtn').disabled=false;
+
+}
+
+}
+
+async function saveToGitHub(){
+
+if(!marketData.length){
+$('saveStatus').className='status bad';
+$('saveStatus').textContent='ابتدا اسکن بازار را اجرا کن.';
+return;
+}
+
+$('saveBtn').disabled=true;
+$('saveStatus').className='status';
+$('saveStatus').textContent='در حال ارسال اطلاعات به GitHub…';
+
+try{
+
+const response=await fetch('/api/save',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+items:marketData
+})
+});
+
+const result=await response.json();
+
+if(!response.ok){
+throw new Error(result.detail||result.error||'خطا در ذخیره‌سازی');
+}
+
+$('saveStatus').className='status good';
+
+$('saveStatus').textContent=
+'ذخیره موفق! '+result.count+
+' نماد در فایل '+result.file+' ثبت شد.';
+
+}catch(error){
+
+$('saveStatus').className='status bad';
+$('saveStatus').textContent='خطا در ذخیره اطلاعات: '+error.message;
+
+console.error(error);
+
+}finally{
+
+$('saveBtn').disabled=false;
 
 }
 
 }
 
 $('scanBtn').onclick=scan;
+$('saveBtn').onclick=saveToGitHub;
 
 ['reversal','queue','money'].forEach(id=>{
-$(id).onchange=()=>{};
+$(id).onchange=()=>{
+if(marketData.length)render(marketData);
+};
 });
 
 scan();
-setInterval(scan,60000);
 
 </script>
 </body>
